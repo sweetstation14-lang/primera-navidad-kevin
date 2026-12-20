@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para mi amorcito</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 12px;min-height:100vh;text-align:center;font-family:Arial,sans-serif;color:#31543e;background:#a87552;background-image:radial-gradient(#6f452d55 1px,transparent 1px);background-size:12px 12px}
+h1{color:#fff5d6;font-size:clamp(38px,9vw,70px);text-shadow:3px 3px #70432d}
+.sub{display:inline-block;padding:10px 18px;background:#fff5d6;color:#b2483e;border-radius:25px;font-weight:bold}
+#seguridad,.papel{max-width:650px;margin:30px auto;padding:24px;background:#fff5d6;border:7px solid #d5a33e;box-shadow:7px 7px #633c2d}
+input{width:100%;padding:13px;border:2px solid #4d956c;border-radius:10px;font-size:16px}
+button{border:0;border-radius:20px;padding:12px 18px;background:#4d956c;color:white;font-weight:bold;cursor:pointer}
+nav{margin:25px auto;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;max-width:900px;margin:20px auto}
+.card{width:135px;min-height:145px;padding:14px 8px;border:8px solid #fff5d6;background:#d95b4e;box-shadow:4px 5px #633c2d;transform:rotate(var(--r));cursor:pointer}
+.card:nth-child(3n){background:#4d956c}.card:nth-child(3n+1){background:#d5a33e}
+.locked{filter:grayscale(.8);opacity:.6;cursor:not-allowed}
+.icon{font-size:42px}.num{margin-top:8px;color:white;font-size:28px;font-weight:bold}
+.modal{display:none;position:fixed;inset:0;background:#3c241bcc;align-items:center;justify-content:center;padding:18px}
+.papel{max-height:88vh;overflow:auto;text-align:left}
+.papel h2{text-align:center;color:#b2483e}
+.foto{display:block;width:100%;max-height:260px;object-fit:cover;margin:12px auto}
+.cupon{text-align:center;border:3px dashed #c94d72;background:#ffd5df;padding:18px;margin-top:18px}
+a{display:inline-block;margin:5px;padding:11px 15px;border-radius:20px;color:white;text-decoration:none;background:#25d366}
+.spotify{background:#16833b}
+</style>
+</head>
+<body>
+<h1>Para mi amorcito</h1>
+<div class="sub">Dame click para descubrir una sorpresita cada día 💚</div>
+
+<section id="seguridad">
+<h2>Antes de entrar 💌</h2>
+<p>¿Qué día comenzó nuestra historia?</p>
+<input id="respuesta" placeholder="Escribe tu respuesta">
+<br><br><button id="entrar">Entrar al calendario</button>
+<p id="error" hidden>Inténtalo otra vez, mi amor 💚</p>
+</section>
+
+<main id="calendario" hidden>
+<nav>
+<button id="tabCalendario">Calendario</button>
+<button id="tabVales">Mis vales</button>
+<button id="tabPuzzle">Rompecabezas</button>
+</nav>
+<div id="grid" class="grid"></div>
+<div id="vales" hidden></div>
+<div id="puzzle" hidden></div>
+</main>
+
+<div id="modal" class="modal">
+<div class="papel">
+<h2 id="titulo"></h2>
+<div id="contenido"></div>
+<button id="cerrar">Cerrar</button>
+</div>
+</div>
+
+<script>
+const prueba=new URLSearchParams(location.search).get('prueba')==='ale-kevin-navidad';
+const whatsapp='51921284350';
+
+const fotos=[
+'WhatsApp Image 2026-12-19 at 9.59.28 PM.jpeg',
+'WhatsApp Image 2026-12-19 at 9.59.28 PM (1).jpeg',
+'WhatsApp Image 2026-12-19 at 9.59.28 PM (2).jpeg',
+'WhatsApp Image 2026-12-19 at 9.59.28 PM (3).jpeg',
+'WhatsApp Image 2026-12-19 at 9.59.28 PM (4).jpeg',
+'WhatsApp Image 2026-12-19 at 9.59.28 PM (5).jpeg',
+'WhatsApp Image 2026-12-19 at 9.59.28 PM (6).jpeg',
+'WhatsApp Image 2026-12-19 at 9.59.28 PM (7).jpeg',
+'WhatsApp Image 2026-12-19 at 9.59.28 PM (8).jpeg',
+'WhatsApp Image 2026-12-19 at 9.59.28 PM (9).jpeg',
+'WhatsApp Image 2026-12-19 at 9.59.28 PM (10).jpeg',
+'WhatsApp Image 2026-12-19 at 9.09.06 PM.jpeg'
+];
+
+const canciones=[
+'https://open.spotify.com/intl-es/track/3bP3RLXPFnGM4vtiXmmadq',
+'https://open.spotify.com/intl-es/track/3GSMdtJphymHEsR8K9jT5Q',
+'https://open.spotify.com/intl-es/track/05HpBFLrHBjWpgV0DSPUAv',
+'https://open.spotify.com/intl-es/track/5pzdnCfGS2uz5XjXx6gem3',
+'https://open.spotify.com/intl-es/track/0Njk7qwCya5tSeXMZzoBUw',
+'https://open.spotify.com/intl-es/track/3yJ8buQlPzQtHyCicOGDJ0',
+'https://open.spotify.com/intl-es/track/0t7kjpVLgOYITrSfFCoBEA',
+'https://open.spotify.com/intl-es/track/2BHj31ufdEqVK5CkYDp9mA',
+'https://open.spotify.com/intl-es/track/1pWrC1eBExAjlLYzy8GWvy',
+'https://open.spotify.com/intl-es/track/2X45nVBeYzmDlrXji9Av0Q'
+];
+
+const carta1=`<p>Mi amorcito:</p>
+<p>No sé en qué momento del día estarás leyendo esto, pero quiero que sepas que mientras tú estás viviendo nuevas experiencias, por aquí hay alguien que te piensa muchísimo.</p>
+<p>Estos días me he dado cuenta de cuánto forman parte de mi rutina nuestras pequeñas cositas. Nuestras conversaciones, las bromas que solo nosotros entendemos, nuestras ocurrencias y esos momentos en los que nos reímos por cualquier tontería.</p>
+<p>Quiero que sepas que me haces muy feliz, Kevin. Me encanta tenerte en mi vida y poder ser yo misma contigo, con todas mis locuras y ocurrencias.</p>
+<p>Te amo, mi niño.</p>`;
+
+const carta2=`<p>Mi amor, ya pasó Navidad y quería dejarte unas palabritas para recordarte lo importante que eres para mí.</p>
+<p>A veces pienso en nuestra historia, en cómo empezó todo aquel 6 de junio y en todos los recuerdos que hemos ido acumulando.</p>
+<p>Me siento muy afortunada de tenerte en mi vida. Gracias por nuestra historia y por todos los momentos que todavía nos esperan.</p>
+<p>Te amo muchísimo, mi amor.</p>`;
+
+const carta3=`<p>MI AMOOOOOR, ¡POR FIN! ❤️</p>
+<p>¡Al fin vuelves a Perú! Después de tantos días de extrañarte, por fin llegó el momento de volver a tenerte cerquita.</p>
+<p>Tengo muchísimas ganas de escuchar todas tus historias y recuperar todos los abrazos que quedaron pendientes.</p>
+<p>Bienvenido de vuelta, mi niño. Tienes una novia que te extrañó demasiado y que tiene MUCHOS abrazos acumulados.</p>
+<p>Te amo, Kevin. Qué bonito es saber que ya vuelves y que pronto voy a poder tenerte entre mis brazos otra vez buajajajajasjjas ❤️</p>`;
+const dias=[
+{n:20,i:'💌',t:'Carta para ti',p:'¿Qué día comenzó nuestra historia?',r:['6 de junio','6 de junio del 2026'],carta:carta1,v:'Cita en McDonald’s',f:0,s:0},
+{n:21,i:'🎁',t:'Memoria navideña',p:'¿Cómo me dices de cariño?',r:['cabezona'],v:'Cena de carbonara',f:1,s:1},
+{n:22,i:'🍔',t:'Nuestro primer festival',p:'¿Cuál fue nuestro primer festival?',r:['burger fest','burgerfest'],v:'Un recuerdo lleno de amor',f:2,s:2},
+{n:23,i:'🍷',t:'Noche especial',p:'¿Qué plan disfrutaremos juntos?',r:['noche de vinos','vino'],v:'Noche de vinos y tabla de quesos',f:3,s:3},
+{n:24,i:'👾',t:'Misión R.E.P.O.',p:'¿Qué comida compartimos?',r:['makis','maki'],v:'Salida por makis',f:4,s:4},
+{n:25,i:'🎄',t:'Nuestra Navidad',p:'¿Qué color compartimos?',r:['verde'],v:'Abrazo navideño infinito',f:5,s:5},
+{n:26,i:'💚',t:'Desde aquel 6 de junio',p:'¿Qué fecha comenzó nuestra historia?',r:['6 de junio','6 de junio del 2026'],carta:carta2,v:'Una cita sorpresa',f:6,s:6},
+{n:27,i:'⛏️',t:'Construyendo nuestro mundo',p:'¿Qué juego nos inspira?',r:['minecraft'],v:'Día de videojuegos',f:7,s:7},
+{n:28,i:'📸',t:'Paseos contigo',p:'¿A dónde vamos a jironear?',r:['centro de lima','lima'],v:'Paseo especial juntos',f:8,s:8},
+{n:29,i:'🐺',t:'Misión Logan',p:'¿Cómo se llama el perrito de la casa?',r:['logan'],v:'Salida nocturna al parque canino con Logan',f:9,s:9},
+{n:30,i:'🎬',t:'Día de cine',p:'¿Quién elige la película?',r:['kevin','tu'],v:'Día de cine',f:10},
+{n:31,i:'✨',t:'Terminando el año',p:'¿Qué construimos juntos?',r:['recuerdos','nuestra historia'],v:'Una cita para cerrar el año',f:11},
+{n:1,i:'🐺',t:'Misión Logan',p:'¿Quién nos acompañará al parque?',r:['logan'],v:'Salida nocturna al parque canino con Logan',f:0},
+{n:2,i:'🎬',t:'Día de mimos',p:'¿Qué plan tendremos?',r:['mascarillas','mascarillas y peliculas'],v:'Día de mascarillas y películas',f:1},
+{n:3,i:'❤️',t:'GAME CLEAR',p:'¿Quién te ama muchísimo?',r:['ale'],carta:carta3,v:'Nuestra historia apenas comienza',f:2,s:8}
+];
+
+const inicio=new Date('2026-12-20T00:00:00-03:00');
+const grid=document.getElementById('grid');
+const modal=document.getElementById('modal');
+const titulo=document.getElementById('titulo');
+const contenido=document.getElementById('contenido');
+
+function normalizar(x){return x.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function foto(nombre){return encodeURI(nombre)}
+function disponible(i){let d=new Date(inicio);d.setDate(inicio.getDate()+i);return prueba||new Date()>=d}
+function abrir(d,i){
+ titulo.textContent=d.t;
+ contenido.innerHTML=(d.carta||'')+
+ `<hr><p>${d.p}</p><input id="r" placeholder="Escribe tu respuesta"><br><br><button id="ok">Comprobar</button><p id="aviso"></p>`;
+ modal.style.display='flex';
+ document.getElementById('ok').onclick=()=>{
+  if(!d.r.some(x=>normalizar(x)===normalizar(document.getElementById('r').value))){
+   document.getElementById('aviso').textContent='Inténtalo otra vez, mi amor 💚';return;
+  }
+  const wa=encodeURIComponent('Hola Ale, quiero canjear mi vale por: '+d.v+' 💚');
+  contenido.innerHTML='<h2>¡Ganaste! Tu vale 🎁</h2><img class="foto" src="'+foto(fotos[d.f])+'"><div class="cupon"><small>VALE 2026-'+String(i+1).padStart(3,'0')+'</small><h2>'+d.v+'</h2><p>Canjeable y no vence 💚</p></div><a href="https://wa.me/'+whatsapp+'?text='+wa+'" target="_blank">Canjear por WhatsApp</a>'+(d.s!==undefined?'<a class="spotify" href="'+canciones[d.s]+'" target="_blank">Escuchar en Spotify</a>':'');
+ };
+}
+const seguridad=document.getElementById('seguridad');
+const calendario=document.getElementById('calendario');
+const respuesta=document.getElementById('respuesta');
+const error=document.getElementById('error');
+
+document.getElementById('entrar').onclick=()=>{
+  const valor=normalizar(respuesta.value);
+  const validas=['6 de junio','6 de junio del 2026'];
+
+  if(validas.includes(valor)){
+    seguridad.hidden=true;
+    calendario.hidden=false;
+  }else{
+    error.hidden=false;
+  }
+};
+
+dias.forEach((dia,indice)=>{
+  const tarjeta=document.createElement('button');
+  tarjeta.className='card';
+  tarjeta.type='button';
+  tarjeta.style.setProperty('--r',((indice%3)-1)*3+'deg');
+  tarjeta.innerHTML=
+    '<div class="icon">'+dia.i+'</div>'+
+    '<div class="num">'+dia.n+'</div>';
+
+  if(!disponible(indice)){
+    tarjeta.classList.add('locked');
+    tarjeta.disabled=true;
+  }else{
+    tarjeta.onclick=()=>abrir(dia,indice);
+  }
+
+  grid.appendChild(tarjeta);
+});
+
+document.getElementById('cerrar').onclick=()=>{
+  modal.style.display='none';
+};
+
+modal.onclick=(evento)=>{
+  if(evento.target===modal)modal.style.display='none';
+};
+
+document.getElementById('tabCalendario').onclick=()=>{
+  grid.hidden=false;
+  document.getElementById('vales').hidden=true;
+  document.getElementById('puzzle').hidden=true;
+};
+
+document.getElementById('tabVales').onclick=()=>{
+  grid.hidden=true;
+  document.getElementById('puzzle').hidden=true;
+  const vales=document.getElementById('vales');
+  vales.hidden=false;
+  vales.innerHTML='<div class="vale"><h2>Mis vales 🎁</h2><p>Los vales ganados aparecerán aquí.</p></div>';
+};
+
+document.getElementById('tabPuzzle').onclick=()=>{
+  grid.hidden=true;
+  document.getElementById('vales').hidden=true;
+  const puzzle=document.getElementById('puzzle');
+  puzzle.hidden=false;
+  puzzle.innerHTML='<div class="vale"><h2>Rompecabezas 🧩</h2><p>Completa el puzzle para descubrir la foto final.</p></div>';
+};
+</script>
+</body>
+</html>
